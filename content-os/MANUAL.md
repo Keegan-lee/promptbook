@@ -6,7 +6,7 @@ The steps an agent cannot do: they need a person in a tool's UI, a sign-in, or a
 
 1. **Time zones.** Open every date-time field the pipeline writes (Scheduled DateTime, Sent At, Approved At, Launch At, Published At, Metrics Updated At, Content Mined At, Last Run At, Occurred At) and confirm it displays in `{{TIME_ZONE}}`, with "use the same time zone for all collaborators" on. The API cannot change a field's zone after creation; if one is wrong, create a replacement field and tell the agent its id.
 2. **Rollups.** On Content, confirm Posts to Approve and Failed Posts use `SUM(values)` over Needs Approval and Is Failed. The API may not report the rollup function.
-3. **Views.** Create every view in `SCHEMA.md`, "Views", with its filter and sort, including the Assets views (Designs to Finish, Ready for Review, Approved Without Media). These stay **unfiltered** forever, because automations watch them:
+3. **Views.** Create every view in `SCHEMA.md`, "Views", with its filter and sort, including the Assets views (Designs to Finish, Ready for Review, Approved Without Media). In the views people approve from, put Preview Link right after the primary field, then click one as each approver: the folder must open for them. The views listed here stay **unfiltered** forever, because automations watch them:
    - Episodes → Master (long-form module)
    - Clips → Master (long-form module)
 4. **Interfaces.** Finish **Content Review** (Review Queue, Post Queue, Asset Review, Calendar, Inventory) and **Content Command Center**. Add the **Approve** button for posts and the **Approve design** button on Asset Review if the stamps use the button design. Share Content Review with every approver and designer in the brief.

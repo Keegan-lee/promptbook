@@ -12,6 +12,7 @@ Search rows by **{{ID_PREFIX}}-C####** (content), **{{ID_PREFIX}}-P####** (posts
 | ---------------------------------------------------------- | ------------------------------------------------------------------- |
 | See what is waiting on a person                            | Content → **Action Needed**, or the Next Manual Step field          |
 | Approve a piece and its posts                              | Interface [Content Review]({{URL_CONTENT_REVIEW}})                  |
+| See the slides, image, or video you are approving          | The row's **Preview Link**: it opens the folder the files are stored in |
 | Finish or approve a design                                 | Content Review → Asset Review                                       |
 | See why an approved post has not gone out                  | The post's Notes: the newest `Gate:` line names the check           |
 | See the week                                               | Content Review → Calendar, or Content → Launch Calendar             |
@@ -115,6 +116,7 @@ Never edit Engagement Score. Never type a live URL you did not copy from the pla
 - Files live under `{{MEDIA_ROOT}}` in {{FILE_HOST}}. A new export is a new file with a new version number; the Asset's Notes keep the old link.
 - Public Media URL must be a direct download. The media-links job makes and checks them. Never paste an Airtable attachment link: it expires within hours.
 - Repointing one Asset repoints every post that uses it.
+- **Preview Link** on a piece opens its folder in {{FILE_HOST}}, and its posts show the same link. If you save the files yourself, paste the folder's link there before you send the piece to Needs Review. It is for looking, not for sending: distribution uses Public Media URL.
 
 ## CMS
 

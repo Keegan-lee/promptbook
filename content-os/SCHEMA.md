@@ -130,6 +130,7 @@ One row per piece. Primary **Title**. Table description: "Source of truth for ev
 | Ideas                                                                 | link → Ideas          |                                                                                                                             |
 | Platform Posts                                                        | link → Platform Posts |                                                                                                                             |
 | Assets                                                                | link → Assets         |                                                                                                                             |
+| Preview Link                                                          | url                   | The folder on the file host that holds this piece's finished files. See "Preview Link" below.                               |
 | Episodes, Clips, Articles, Content Angles, Scripts, Newsletter Issues | links                 | One per module that is on.                                                                                                  |
 | Posts to Approve                                                      | rollup                | SUM(values) of Platform Posts → Needs Approval.                                                                             |
 | Failed Posts                                                          | rollup                | SUM(values) of Platform Posts → Is Failed.                                                                                  |
@@ -139,6 +140,16 @@ One row per piece. Primary **Title**. Table description: "Source of truth for ev
 | Last Modified                                                         | last modified time    |                                                                                                                             |
 
 The rollups sum a 1/0 formula on the post instead of using a conditional rollup. The API cannot set a rollup's condition, and a plain SUM over a flag is cheaper and easier to check.
+
+### Preview Link
+
+An approver must be able to see what they are approving from the row itself. Preview Link opens the place the files are stored, so there is one copy and it is always the current one.
+
+- It points to the piece's folder under `{{MEDIA_ROOT}}` in `{{FILE_HOST | Dropbox}}` (a single file's own link is fine when there is only one file). Number the files in posting order: `01`, `02`, `03`.
+- Whoever saves the files, a person or a job, writes the link in the same step. A piece whose creative is ready goes to Needs Review only with Preview Link filled.
+- Never put a temporary page, a chat or design tool's export link, or an Airtable attachment link here. They expire, or they show a second copy that goes stale.
+- Keep the folder private and share it with the approvers by name. It does not need to be public: distribution fetches Media URLs, never Preview Link.
+- Replace a file inside the same folder and the link stays right. Move the folder and you must check the link.
 
 **Is Held** marks a series that must not go out until a launch or sign-off (Block D):
 
@@ -226,6 +237,7 @@ One row per channel post. Primary **Post Name** (formula).
 | Content                                                                                         | link → Content        |                                                                                                                                                                                                                             |
 | Assets                                                                                          | link → Assets         |                                                                                                                                                                                                                             |
 | Media URLs                                                                                      | lookup                | Assets → Public Media URL. This is what distribution fetches. Repointing one Asset repoints every post that uses it.                                                                                                        |
+| Preview Link                                                                                    | lookup                | Content → Preview Link. What an approver opens to see the slides, image, or video. Distribution never reads it.                                                                                                             |
 | Asset Count                                                                                     | count                 | Linked Assets.                                                                                                                                                                                                              |
 | Unapproved Assets                                                                               | rollup                | SUM(values) of Assets → Is Unapproved.                                                                                                                                                                                      |
 | Creative Ready                                                                                  | formula               | Below. 1 when the post needs no creative, or every linked asset was approved by a person and a Media URL exists.                                                                                                            |
@@ -634,6 +646,8 @@ A person creates views in the UI (`MANUAL.md`). Views marked **do not filter, do
 | Episodes          |          | **Master — do not filter, do not delete** (link fixer and publish automation watch it), In Production, Needs Thumbnail                                                                                                         |
 | Clips             |          | **Master — do not filter, do not delete** (link fixer watches it), Needs Score, Back Catalog — Ready to Repurpose (Posted, Content Score ≥ 7, not resurfaced in 90 days)                                                       |
 
+Every view a person approves from (Content → Action Needed, Review, and Posts to Approve; Platform Posts → Needs Approval) shows Preview Link right after the primary field, when the pieces carry media.
+
 Master views exist unfiltered on purpose: they are what automations and people use to find a row that every other view hides.
 
 ## Automations
@@ -677,8 +691,8 @@ Drafted by the agent where the tool allows, finished and shared by a person.
 
 | Page         | Type | Source                                                                                                                                                          |
 | ------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review Queue | list | Content in Needs Review, detail page with its linked posts                                                                                                      |
-| Post Queue   | list | Platform Posts in Needs Review: Caption, Hashtags, Media URLs, both checkboxes, Approval, Review Notes                                                          |
+| Review Queue | list | Content in Needs Review, detail page with its linked posts (open Preview Link from here)                                                                        |
+| Post Queue   | list | Platform Posts in Needs Review: Preview Link, Caption, Hashtags, Media URLs, both checkboxes, Approval, Review Notes                                                          |
 | Asset Review | list | Assets in Draft, In Progress, or Ready for Review: Preview, Edit URL, Status, the linked post's Caption, Notes. Detail page with the **Approve design** button. |
 | Calendar     | list | Platform Posts by Scheduled DateTime, post detail page                                                                                                          |
 | Inventory    | list | All Content, same detail page                                                                                                                                   |
