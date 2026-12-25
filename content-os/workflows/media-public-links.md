@@ -32,6 +32,10 @@ The distributor fetches media by URL, so every Asset needs a **direct download**
    5. Fail: write nothing to the Asset. List the file in the run's output with the status and content type.
 3. Report: links written, files failed, Asset ids.
 
+## Preview Link
+
+After the files are saved, check Content → Preview Link. If it is empty, write the link to the piece's folder. If it points somewhere else, leave it and say so in the report. This is the private folder link for approvers (`SCHEMA.md`, "Preview Link"), not a public media link: never copy one into the other.
+
 ## Design exports
 
 When the creative module runs without a file-host write path, a person exports each **approved** design from the design tool into `{{MEDIA_ROOT}}/social/<content id>/`, using the naming convention below, and runs this job on the batch. Never export a design that changed after its approval: approve it again first.

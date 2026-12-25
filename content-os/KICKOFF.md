@@ -194,7 +194,7 @@ Second message:
 8. Video: who films, which editor? An editor's agent may rough-cut and caption; a person makes the final cut. [Descript]
 9. Voiceover: a human voice, or a cloned voice? A clone needs the voice owner's written consent, recorded in the brief, and a person approves every generated read. [human]
 10. A long-form series (podcast, video show, webinar)? Yes turns on Episodes and Clips. Hosts, the podcast host, and whether clips are scored before posting. [no]
-11. Where do media files live, and can that host make public direct-download links? [Dropbox, under one media root]
+11. Where do media files live, can that host make public direct-download links, and can every approver open the folder? Preview Link on each piece points there. [Dropbox, under one media root, shared with the approvers]
 12. Do you want hook options per piece (Content Angles) and scripted video (Scripts)? [angles on; scripts only with video]
 
 ### Block H — CMS and the blog
