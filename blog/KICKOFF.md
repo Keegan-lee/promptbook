@@ -63,7 +63,7 @@ Fill this table during Phase 0 and keep it in the brief.
 | ---------------------------------------------- | ----------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Operational database                           | everything                          | Airtable (MCP or API)                 | none in this kit                                                                                                          | stop                                                                                 |
 | Keyword tool                                   | Gap Scan, Refresh Review            | Ubersuggest                           | Semrush, Ahrefs, DataForSEO, Google Keyword Planner, OpenSEO                                                              | Gap Scan off; no ticket without demand data. People may still write tickets by hand. |
-| CMS with drafts                                | Post Writer; read by the others     | Sanity                                | WordPress, Webflow, Ghost, Contentful                                                                                     | Writer stays in Dry Run: it writes Markdown to the ticket and a person pastes it.    |
+| Somewhere to put a draft                       | Post Writer; read by the others     | Sanity                                | WordPress, Webflow, Ghost, Contentful; or a website repository that takes articles as pull requests (`PULL_REQUESTS.md`)  | Writer stays in Dry Run: it writes Markdown to the ticket and a person pastes it.    |
 | Agent scheduler                                | every routine                       | cloud routines (Claude Code routines) | desktop scheduled tasks (Claude Cowork), any hosted agent with cron                                                       | run by hand                                                                          |
 | Web search and fetch                           | Writer (sources), Gap Scan, Refresh | built into the agent                  | a search API                                                                                                              | no new statistics; public-facts geo off; refresh checks keyword only                 |
 | Image generation or design (optional)          | Writer (covers)                     | none                                  | an image model connector, a design tool with brand templates (the Content OS kit's creative module), a local design skill | covers left empty with a note; a person adds them                                    |
@@ -76,7 +76,7 @@ Fill this table during Phase 0 and keep it in the brief.
 
 ## Ground rules
 
-- **Nothing publishes.** The writer creates drafts with the live flag off. Publishing and switching live are a person's clicks in the CMS. Where the CMS has a draft-only role, the writer's token uses it.
+- **Nothing publishes.** The writer creates drafts with the live flag off. Publishing and switching live are a person's clicks in the CMS. In a repository, the draft is a pull request and the person's click is the merge. Where the CMS has a draft-only role, the writer's token uses it.
 - **No invented numbers.** Every volume, difficulty, CPC, authority score, and position comes from a tool call and carries the tool and the date it was pulled. Every statistic in a post comes from a source the writer opened. No source, no claim.
 - **Numbers that must never be typed stay untyped.** The Site brief lists them (live counts that drift). They never appear in copy, captions, alt text, or FAQs, even when the engine read them as evidence.
 - **One live post per keyword.** A topic a live post already owns becomes a refresh of that post.
@@ -192,6 +192,8 @@ Default recipes (every post: answer box → disclaimer when needed → intro →
 3. The house style from the brand pack: illustration or photography, palette, layout, whether text may appear on an image. [no text on images]
 4. Sizes: cover, thumbnail, social image. [cover 1200×630; the cover doubles as the social image]
 5. Alt text rule. [one plain sentence saying what the image shows]
+6. Stock photos: which libraries, may faces appear, and is a credit always printed? May images be generated? [Wikimedia Commons and Unsplash; no recognisable faces; printed; no]
+7. A draft with no cover: send it with a note, or block it? How many images in the body? [note; 0 to 4]
 
 ### Block I — Freshness
 
@@ -286,7 +288,7 @@ Assemble each routine prompt as one self-contained text. A routine must not depe
 
 For each one:
 
-1. Fill every `{{…}}` from the brief and the ID map. Expand `{{#each}}` and `{{#if}}` blocks. Paste `TICKET_TEMPLATE.md`'s template, with its own `{{…}}` filled, into the Gap Scan and the Refresh Review where they say `{{TICKET_TEMPLATE}}`. Keep only the CMS's own conversion row in the writer. Search for `{{` and fix what remains.
+1. Fill every `{{…}}` from the brief and the ID map. Expand `{{#each}}` and `{{#if}}` blocks. Paste `IMAGES.md`, filled and without its Maps section when unused, into the writer where it says `{{IMAGE_RULES}}`. Paste `TICKET_TEMPLATE.md`'s template, with its own `{{…}}` filled, into the Gap Scan and the Refresh Review where they say `{{TICKET_TEMPLATE}}`. Keep only the CMS's own conversion row in the writer. Search for `{{` and fix what remains.
 2. Set the deny lists in the template's Install table as tool policies where the platform supports them.
 3. Create it **disabled**, on the brief's schedule, in the home time zone, on a minute other than :00.
 4. Optional Airtable automations from `SCHEMA.md` stay drafts until Phase 6 proves them.

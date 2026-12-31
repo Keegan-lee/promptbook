@@ -2,6 +2,8 @@
 
 Turns an approved blog ticket into a CMS draft that a person reviews, publishes, and switches live. It also notices when a person has done that, and closes the ticket. It never publishes.
 
+> **Where the article goes.** The steps below write a CMS draft. If the site has no CMS and articles are files in a repository, read `PULL_REQUESTS.md` first and apply its section "What changes in the Post Writer" while you assemble this prompt.
+>
 > **Build agent.** Fill every `{{…}}` from the brief, the Site brief, and the ID map. Expand `{{#each}}` and `{{#if}}` blocks. Keep only the conversion row for the brief's CMS (Step 8). If the backlog lives in an existing task table, apply the mapping in `SCHEMA.md`. Search the result for `{{` before you create the routine.
 
 ## Where it runs
@@ -250,16 +252,17 @@ Run every check. Fix what is mechanical (a length, a missing hub link) once, and
 
 ### Step 7 — Images
 
-Follow `promptbook/blog/IMAGES.md` (owner 2026-10-28). Summary:
+Follow the image rules below. They are filled from `IMAGES.md` at build time.
 
-1. Read the brand pack's imagery rules and `IMAGES.md` every run.
-2. New posts **must** have a Sanity `cover` (3:2 master + hotspot + alt) and **at least one** in-body `figureImage` before Draft Ready. OG/Twitter are site-generated — do not upload a separate social file. Caps: opening max 1 figure; dossier brief 1–2 / explainer 2–4; ceiling 5 in-body.
-3. Stock order: Wikimedia → Unsplash (`UNSPLASH_ACCESS_KEY`). Pexels paused. Then Sanity AI only for places/ruins/objects when stock misses; photorealistic and faithful to the named place; no on-asset AI disclosure; spare credits.
-4. Alt: one plain sentence. Set credit fields; `needsAttribution` only when the license requires it.
-5. Upload bytes to Sanity assets in the same dataset. Weak image refs allowed if needed (`_weak: true`).
-6. Missing cover or zero in-body images **blocks** Draft Ready (do not stamp Draft Ready with only `needs cover`).
-7. Ancient Civilizations (and any post about a real site): add a `locationMap` with cited coordinates when the site is central.
-8. Refresh and Correction: keep the existing cover unless the ticket asks to replace it.
+{{IMAGE_RULES}}
+
+1. Read the brand pack's imagery rules every run.
+2. New posts: a cover in {{COVER_SIZE | 1200x630}} with alt text, and between {{BODY_IMAGES_MIN | 0}} and {{BODY_IMAGES_MAX | 4}} images in the body. Take the first source in the rules' order that has a fitting image: your own, an open archive, a free stock library, an illustration, a generated image only if the brief allows it.
+3. Open each image and look at it before you use it. Search the CMS for its source id: one photo, one post.
+4. Fill the credit fields for every image that is not your own. The page prints a credit when the licence asks for it.
+5. Upload to the same dataset as the draft and read it back. A cover may not come from another publication, and never from a link you did not open.
+6. No fitting cover: {{MISSING_COVER | note}}. `note`: leave it empty and write `needs cover` in Agent Notes. `block`: set the ticket to Blocked, `no cover: <what was tried>`.
+7. Refresh and Correction: keep the existing images unless the ticket asks to replace one.
 
 ### Step 8 — Create the draft
 

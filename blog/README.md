@@ -13,6 +13,8 @@ Hand this folder and `prompts/_shared/` to your agent. The kit is company-agnost
 | `KEYWORD_TOOL.md`              | Run   | The keyword-tool contract every routine uses: endpoints, thresholds, budgets, mappings for Ubersuggest and four alternatives.                   |
 | `SCHEMA.md`                    | Run   | The Airtable backlog: Blog Backlog, Keyword Ledger, Blog Settings, Run Log, views, interface, automations. Plus the existing-task-table option. |
 | `TICKET_TEMPLATE.md`           | Run   | The body of every blog ticket.                                                                                                                  |
+| `IMAGES.md`                    | Run   | Where images come from, in order; licences, credits, and the checks before a draft is ready.                                                    |
+| `PULL_REQUESTS.md`             | Run   | For a site with no CMS (for example Astro): the article arrives as a pull request, and a merge publishes it.                                    |
 | `routines/content-gap-scan.md` | Run   | `BL · Content Gap Scan`: weekly keyword research that writes tickets.                                                                           |
 | `routines/post-writer.md`      | Run   | `BL · Post Writer`: turns an approved ticket into a CMS draft a person reviews and publishes.                                                   |
 | `routines/refresh-review.md`   | Run   | `BL · Refresh Review`: checks live posts that are due for review and proposes refresh or correction tickets.                                    |
@@ -45,14 +47,14 @@ The writing kit never re-asks what the Site brief already answers: audiences, CT
 - Access, or a person who can grant it during the interview:
   - Airtable (the base the backlog lives in);
   - the keyword tool (Ubersuggest by default);
-  - the CMS, with a token that can create drafts;
+  - the CMS, with a token that can create drafts, or the site's repository, with a token that can open pull requests and not merge them;
   - the agent scheduler (cloud routines, or desktop scheduled tasks);
   - chat, for digests and "draft ready" messages.
 - Never paste a key or password into the chat. The agent asks you to add each one in the connector or secret-store UI.
 
 ## What the engine never does
 
-- Publish, unpublish, delete, or switch a post live. A person does that. (If the brief allows it, the writer creates supporting documents such as glossary terms published with the live flag off, so a draft can reference them; switching them live stays a person's.)
+- Publish, unpublish, delete, merge, or switch a post live. A person does that. (If the brief allows it, the writer creates supporting documents such as glossary terms published with the live flag off, so a draft can reference them; switching them live stays a person's.)
 - Set editorial flags (featured, pinned) or hand-write an embed, a share token, or an iframe.
 - Change a slug or silently retarget a live URL.
 - Type a number it did not read from a tool, a source it opened, or your data. Keyword numbers carry the tool and the date they were pulled.

@@ -34,13 +34,14 @@ The steps only a person can do. The build agent replaces each `<link>` with a li
 
 Give each routine the narrowest token that does its job. The Gap Scan and the Refresh Review only read.
 
-| CMS        | Writer token                                                                                                                                                                                                                                        | Read-only token (scan, refresh)    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Sanity     | A robot token on the production and test datasets. If your plan offers a role that can create and edit drafts but not publish, use it. Otherwise an Editor token, with publish, unpublish, discard, and schema tools denied by tool policy.         | A Viewer token                     |
-| WordPress  | An application password for a user with the **Contributor** role: drafts yes, publish no. Contributors cannot upload media, so covers stay with a person; an Author can upload but can also publish, so weigh it.                                   | Public REST reads, or a Subscriber |
-| Webflow    | A site token with CMS read and write only. No site-publishing scope. The writer never calls a publish endpoint.                                                                                                                                     | A site token with CMS read only    |
-| Ghost      | If your version offers staff access tokens, a **Contributor** staff user's token: drafts yes, publish no. An integration's Admin API key cannot be limited below admin; if you must use one, keep it in the secret store and rely on the deny list. | The Content API key                |
-| Contentful | A personal access token for a user whose role can create and edit entries and upload assets but not publish (a custom role). Otherwise an Editor token with publish denied by tool policy.                                                          | A Content Delivery API token       |
+| CMS                   | Writer token                                                                                                                                                                                                                                        | Read-only token (scan, refresh)    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Sanity                | A robot token on the production and test datasets. If your plan offers a role that can create and edit drafts but not publish, use it. Otherwise an Editor token, with publish, unpublish, discard, and schema tools denied by tool policy.         | A Viewer token                     |
+| WordPress             | An application password for a user with the **Contributor** role: drafts yes, publish no. Contributors cannot upload media, so covers stay with a person; an Author can upload but can also publish, so weigh it.                                   | Public REST reads, or a Subscriber |
+| Webflow               | A site token with CMS read and write only. No site-publishing scope. The writer never calls a publish endpoint.                                                                                                                                     | A site token with CMS read only    |
+| Ghost                 | If your version offers staff access tokens, a **Contributor** staff user's token: drafts yes, publish no. An integration's Admin API key cannot be limited below admin; if you must use one, keep it in the secret store and rely on the deny list. | The Content API key                |
+| Contentful            | A personal access token for a user whose role can create and edit entries and upload assets but not publish (a custom role). Otherwise an Editor token with publish denied by tool policy.                                                          | A Content Delivery API token       |
+| A repository (no CMS) | A GitHub App or fine-grained token for this one repository: contents and pull requests, read and write. The main branch is protected, and this account is not on its bypass list (`PULL_REQUESTS.md`).                                              | Contents, read only                |
 
 - Supporting documents (only if the brief turns them on) need the writer's token to create published documents of those types. A draft-only role cannot; then leave the option off.
 - The preview secret stays in the site's environment. It never goes into Airtable, a routine prompt, or a chat message.
@@ -60,6 +61,8 @@ The engine stops at a draft. This is the part that stays human:
 8. Nothing to do in Airtable: the writer's next run sets the ticket to Live. You may set it yourself.
 
 For a refresh, set the review date to today when you publish. For a correction, check the dated entry shows in the sources and corrections block.
+
+**A site with no CMS:** steps 3 to 7 are one step. Read the preview build, ask for changes in the pull request, then merge. The merge publishes. Open the live address a few minutes later and check it answers.
 
 ## Routines
 

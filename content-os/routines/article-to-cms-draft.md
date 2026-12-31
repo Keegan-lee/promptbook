@@ -4,6 +4,8 @@
 >
 > Fill every `{{…}}` from the brief and the ID map, expand the `{{#if}}` blocks, renumber any list a removed block left with a gap, delete this note and the Install table, and paste everything from "You are" down as the routine prompt. Search for `{{` before you create it. Create it **disabled**, with its Settings row on Dry Run.
 
+> **No CMS?** When articles are files in a site repository, do not use this routine. Use the blog kit's writer with `../../blog/PULL_REQUESTS.md`.
+
 ## Install
 
 | Setting      | Value                                                                                                                                                                                                                                                                                               |

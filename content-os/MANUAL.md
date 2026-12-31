@@ -9,22 +9,21 @@ The steps an agent cannot do: they need a person in a tool's UI, a sign-in, or a
 3. **Views.** Create every view in `SCHEMA.md`, "Views", with its filter and sort, including the Assets views (Designs to Finish, Ready for Review, Approved Without Media). In the views people approve from, put Preview Link right after the primary field, then click one as each approver: the folder must open for them. The views listed here stay **unfiltered** forever, because automations watch them:
    - Episodes → Master (long-form module)
    - Clips → Master (long-form module)
-4. **Interfaces.** Finish **Content Review** (Review Queue, Post Queue, Asset Review, Calendar, Inventory) and **Content Command Center**. Add the **Approve** button for posts and the **Approve design** button on Asset Review if the stamps use the button design. Share Content Review with every approver and designer in the brief.
+4. **Interfaces.** Finish **Content Review** (Review Queue, Post Queue, Asset Review, Calendar, Inventory) and **Content Command Center**. Put Approver and Hold beside Approval on Post Queue. Add an **Approve** button if the automation uses one, and **Approve design** on Asset Review only with `ASSET_APPROVAL` on. Share Content Review with every approver and designer in the brief.
 5. **Table descriptions.** Paste them from `SCHEMA.md` where the API dropped them.
 6. **Email automations.** Open the review email, the error email, and the weekly digest. Confirm each To address against the brief. Airtable sends from its own address; add it to your mail allowlist so it does not land in spam.
 7. **Media link fixer** (if your file host needs one). Open its script and confirm it updates **the same record** that triggered it. A fixer that writes into another table fails on every run.
 8. **Turn the automations on**, one at a time, after the agent's test record proves each.
 
-## 2. The approval stamp test
+## 2. The approval tests
 
-The gate depends on this. Do it yourself, signed in as an approver.
+The gate depends on these. Do them yourself, signed in the way you will really approve.
 
-1. Open a `[TEST]` post. Tick Copy Approved and Creative Approved, then set Approval to Approved (or click Approve). Approved By becomes you, and Approved At is now.
-2. Ask the agent to set Approval to Approved on a second `[TEST]` post through the API. Approved By must stay **empty**.
-3. Set the first post to Changes Requested. Both stamps clear and both boxes untick.
-4. Assets: open a `[TEST]` asset in Asset Review and approve it (button, or Status = Approved). Approved By becomes you. Have the agent set a second `[TEST]` asset to Approved through the API: Approved By stays empty, and the post it is linked to keeps Creative Ready = 0.
-5. If step 2 or step 4 stamped anything through the API, stop. The agent fixes the automation (`SCHEMA.md`, "Approval stamps: how to build them"). Do not go on with a gate that an API write can open.
-6. Delete the test posts and assets, and tell the agent.
+1. Fill **People**: one row each for the operator, the backup operator, and every approver, with Roles, Email, Alert Address, and Is Active.
+2. Run every test in `APPROVALS.md`, "Tests", for your approval mode. The agent does the API half; you do the clicks.
+3. If one fails, stop. The agent fixes the automation. Do not go on with a gate that opens by itself.
+4. `Person or assistant` only: put the section "Recording an approval as an assistant" from `APPROVALS.md` in the instructions of the assistant you talk to. Then approve one `[TEST]` post by chat and read what it wrote on the record.
+5. Delete the test posts and assets, and tell the agent.
 
 ## 3. Distribution service
 
@@ -39,13 +38,15 @@ The gate depends on this. Do it yourself, signed in as an approver.
 ## 4. Workflow engine
 
 1. Create the credentials, named as the agent asks:
-   - Airtable: a token scoped to the Content OS base only. Prefer a token owned by a separate integration account that is in no Allowed Approvers list (see the approval stamp design).
+   - Airtable: a token scoped to the Content OS base only. With `Person only`, the token must belong to a separate integration account that has no row in People.
    - The distributor's API key, as a header credential.
+   - A webhook key, as a header credential, on **every** webhook trigger. A webhook without one is open to anyone who finds its address.
    - The file host: an OAuth2 credential with the sharing scope (Dropbox: `sharing.write`), for the media-links job.
    - The CMS: a **read-only** token for the inventory sync.
    - Design exports to the file host (creative module, without G.7): none; a person exports.
 2. Set `CP · Error Handler` as the error workflow on every `CP ·` workflow, and each workflow's time zone to `{{TIME_ZONE}}`.
-3. Activate workflows only when the go-live ladder reaches them (kickoff, Phase 7), in this order: Error Handler, CMS Inventory Sync, Scheduler, Distribute and Confirm Posts, Analytics Pull.
+3. Activate workflows only when the go-live ladder reaches them (kickoff, Phase 7), in this order: Error Handler, CMS Inventory Sync, Scheduler, Distribute and Confirm Posts, Watchdog, Analytics Pull.
+4. Do the steps in `HOSTING.md`, "Before go-live": save the encryption key in a password manager, test a restore, and set up the outside uptime check.
 
 ## 5. Agent routines
 
@@ -68,7 +69,7 @@ The gate depends on this. Do it yourself, signed in as an approver.
 
 1. A new draft design arrives as a Draft asset in Content Review → Asset Review, with a preview and an edit link. The copy is already placed, or listed in a comment.
 2. Open it in the design tool, finish it (images, layout, anything the template could not do), then set the asset to Ready for Review.
-3. An approver checks it against the brand pack and approves it with the **Approve design** button (or Status = Approved), signed in as themselves. Only that stamp lets the post go out.
+3. An approver checks it against the brand pack when they approve the post. With `ASSET_APPROVAL` on, they first approve the file with **Approve design** (or Status = Approved).
 4. Changes after approval: set the asset back to In Progress first. A design changed after its approval is never exported until it is approved again.
 5. Want a fresh draft? Set the post to Changes Requested with Review Notes starting `CREATIVE: redraft`. Any other `CREATIVE:` note is passed to the design as a comment.
 6. Video and voice: an editor's agent may rough-cut, caption, or draft a read. A person makes the final cut and approves every read before its asset is approved.

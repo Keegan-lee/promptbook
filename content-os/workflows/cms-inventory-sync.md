@@ -18,6 +18,7 @@ Keep one Content row per public CMS document, so the base is the single record o
 - **Natural key:** CMS Document ID = the published id, without any draft prefix. Upsert on it. A document already linked by the blog kit or the article routine is updated, never duplicated.
 - **Status moves forward only.** The job may move Approved or Scheduled to Published. It never moves a row backward and never touches Archived or Rejected rows.
 - Title and Type are written only when the job creates a row. After that, people own them.
+- **Stop when the list looks wrong.** The query returns nothing, or more than `max(5, 20%)` of the live documents known last night are gone: write nothing, create one Pipeline Errors row, and stop. That pattern is an expired token or a changed query, not a purge.
 - Never delete a Content row when a document disappears. Add one Review Notes line and leave the row.
 
 ## Steps
@@ -33,6 +34,10 @@ Keep one Content row per public CMS document, so the base is the single record o
 7. Write the Last Run Summary: documents read, rows created, rows updated, rows moved to Published, missing documents.
 
 Batch: write in groups of 10 records. No other limit: the job is read-heavy and runs at night.
+
+## Articles in a repository instead of a CMS
+
+When articles are files in a website repository, read the **live site**, not the repository: a merged file is public only after the site has built. Use the site's feed or sitemap as the list, the page address as the natural key (in CMS Document ID), and the page's own title and description. Everything else is the same, including the stop rule.
 
 ## n8n notes
 

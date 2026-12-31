@@ -9,7 +9,7 @@
 
 ## Purpose
 
-Turn every failed run into one row a person can act on. The Airtable automation "Pipeline Errors: email on new row" emails `{{ALERT_EMAIL | the owner}}`. The handler itself sends nothing.
+Turn every failed run into one row a person can act on. The Airtable automation "Pipeline Errors: email on new row" emails the active operator. The handler itself sends nothing.
 
 ## Rules
 

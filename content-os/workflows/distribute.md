@@ -19,25 +19,25 @@ It runs in one of two places, with the same gate and the same writes:
 ## Rules (never break)
 
 - **The whole gate, at send time.** Implement every check in `../SCHEMA.md`, "The gate". Approvals can be withdrawn after scheduling, so a check made earlier proves nothing now.
-- **Send when due, from here.** Never hand posts to the distributor's own scheduler or queue (Upload-Post: never set `scheduledDate` or `addToQueue`). A post queued inside the distributor cannot be pulled back by un-approving it in Airtable.
+- **Send when due, from here.** Do not hand posts to the distributor's own scheduler or queue (Upload-Post: never set `scheduledDate` or `addToQueue`). A post queued inside the distributor cannot be pulled back by Hold or by un-approving it in Airtable. The one exception is the optional `direct-schedule-sync.md`, with its own rules.
 - **Never invent a profile.** The profile name comes from the distributor's profile listing, read this run, and must equal the channel's Distributor Profile. A profile that does not exist, or a platform that is not connected or needs reconnecting, is a gate failure, never a guess.
 - **Mark before you send.** Set Upload Status = Sent before the request, then fill in the result. A crash between the two leaves a post that looks sent and gets checked by a person; the other order can post twice.
 - **One request per post.** One Platform Post, one platform, one request. One failure maps to exactly one row.
 - **Never retry a 4xx**, and never use the distributor's own retry or unpublish tools. A rejected request is wrong until a person fixes it; a blind retry after a partial success posts twice.
-- Never change Approval, the approval checkboxes, or the stamps. Never request a connect link: connecting an account is a person's sign-in.
+- Never change Approval, or any approval field. Never clear Hold. Never request a connect link: connecting an account is a person's sign-in.
 
 ## Candidates
 
-Platform Posts where Upload Status = Pending, Scheduled DateTime is set and not in the future, and Delivery Method = `{{DISTRIBUTOR | Upload-Post}}`. Order by Scheduled DateTime, oldest first. Batch: up to `{{DISTRIBUTE_BATCH | 10}}` posts per run.
+Platform Posts where Upload Status = Pending, Scheduled DateTime is set and not in the future, and Delivery Method = `{{DISTRIBUTOR | Upload-Post}}`. Do **not** filter on Approval here: a due post with an incomplete approval must be seen and explained, not skipped in silence. Order by Scheduled DateTime, oldest first. Batch: up to `{{DISTRIBUTE_BATCH | 10}}` posts per run.
 
 ## Steps
 
 1. Read the Settings row. Paused: stop.
-2. Load active Platform Rules rows, keyed by Platform.
+2. Load active Platform Rules rows, keyed by Platform, and the active People rows.
 3. **Profiles, once per run.** Read the distributor's profile listing (Upload-Post: `list_users`; in a workflow, its user-profiles endpoint). Build a map of profile name → connected platforms, and note every platform the listing says needs reconnecting. If the listing fails, send nothing this run: one Pipeline Errors row, and the summary says "profile listing unavailable".
 4. For each candidate:
    1. **Late.** Scheduled DateTime is more than `{{MISSED_AFTER_MINUTES | 120}}` minutes ago: set Upload Status = Missed and a Notes line `Missed: due <local time>, not sent`. A burst of stale posts after an outage is worse than a reschedule. Next post.
-   2. **Gate.** Run every check, including "profile exists and platform connected" against the map from step 3. On the first failure, add the Notes line `Gate: <check> failed` (once) and leave the post Pending. Next post.
+   2. **Gate.** Run every check, including "profile exists and platform connected" against the map from step 3. On the first failure, add the Notes line `Gate: <check> failed` (once) and leave the post Pending. An approved post held by an incomplete approval names the empty field: `Gate: approval incomplete (Approver)`. Next post.
    3. **Not connected.** For a channel whose platform is missing or needs reconnecting, create **one** Pipeline Errors row per channel per day: `<Platform> not connected on profile <profile>: the account owner reconnects it in the distributor, or set the channel's Delivery Method to Manual`. Never put a connect link in Airtable: it is a sign-in link.
    4. **Test.** The Content Title starts with `[TEST]`: send only to `{{DISTRIBUTOR_TEST_PROFILE | none}}`. With no test profile, Notes line `TEST: not sent` (once) and leave it; it goes Missed later.
    5. **Dry Run:** Notes line `DRY RUN <date>: would send <Content Mode> to <Platform> via <profile>` (once). Next post.
@@ -53,13 +53,13 @@ Platform Posts where Upload Status = Pending, Scheduled DateTime is set and not 
 
 ## Building the request
 
-| Content Mode          | Upload-Post call                                  | Media                                                 |
-| --------------------- | ------------------------------------------------- | ----------------------------------------------------- |
-| Text-only, Thread     | `upload_text`                                     | none                                                  |
-| Link post             | `upload_text` with `linkUrl` = the Canonical URL  | none; LinkedIn, Facebook, and Bluesky build a preview |
-| Image/Carousel        | `upload_photos`                                   | `photosPathsOrUrls` = every Media URL, in Asset order |
-| Video post            | `upload_video`                                    | `videoPathOrUrl` = the first Media URL                |
-| Document/PDF Carousel | `upload_document` (LinkedIn only; title required) | `documentPathOrUrl` = the PDF's Media URL             |
+| Content Mode          | Upload-Post call                                  | Media                                                                                                        |
+| --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Text-only, Thread     | `upload_text`                                     | none                                                                                                         |
+| Link post             | `upload_text` with `linkUrl` = the Canonical URL  | none; LinkedIn, Facebook, and Bluesky build a preview. The link is CTA URL Override, else the Canonical URL. |
+| Image/Carousel        | `upload_photos`                                   | `photosPathsOrUrls` = every Media URL, in Asset order                                                        |
+| Video post            | `upload_video`                                    | `videoPathOrUrl` = the first Media URL                                                                       |
+| Document/PDF Carousel | `upload_document` (LinkedIn only; title required) | `documentPathOrUrl` = the PDF's Media URL                                                                    |
 
 The names are the Upload-Post connector's (2026). In a workflow, use the matching REST endpoints and read the current API documentation for the exact paths and field names. They change.
 
@@ -68,11 +68,14 @@ Fields:
 - **Profile** (`user`): the rule's Distributor Profile, as confirmed in step 3. **Platform** (`platforms`): a one-item list holding the rule's Distributor Key.
 - **Body** (`title`), by the rule's Hashtag Style: `None` → Caption. `Appended (3-5)` → Caption, a blank line, Hashtags. `First comment (1-3)` → Caption.
 - **First comment** (`firstComment`), when First Comment Supported is ticked: First Comment; with `First comment (1-3)`, add a blank line and the Hashtags.
-- **Description:** the Description field (YouTube and other video channels). YouTube uses the body as the title, already within Max Caption Length.
+- **Description:** the Description field (YouTube and other video channels). YouTube uses the caption as the title, already within Max Caption Length. With `Description (3-5)`, the hashtags follow the description after a blank line.
+- **Tags and co-authors:** Tag Handles and Collaborators, only for this post's network and only where the distributor has a field for them. Instagram photo tags need a position: spread them, never stack them. Instagram takes at most 3 collaborators.
+- **Link tags:** with attribution on, every link in the caption, the button, or the link card carries the post's Link Tags (`../ATTRIBUTION.md`). Tag at build time, not in the approved text a person reads.
 - **Platform ids** (`platformOptions`): the rule's Platform ID as the page, organisation, or location the platform needs (Upload-Post: `targetLinkedinPageId`, `facebookPageId`, `googleBusinessLocationId`, `pinterestBoardId`). Strip `urn:li:organization:` where the API wants the bare id.
-- **Button:** CTA Type and CTA URL for channels that use one (Google Business).
+- **Button:** CTA Type, and the first of CTA URL Override, Canonical URL, and the channel's CTA URL that is filled (Google Business). Post Kind Event or Offer also sends Event Title, Event Start, and Event End.
 - **AI label:** when Has Synthetic Media is true and the rule's AI Label Required is ticked, set the platform's synthetic-content flag (Upload-Post: `youtubeContainsSyntheticMedia`, `tiktokIsAiGenerated`). A platform with no flag in the distributor is refused by the gate and posted by hand with the label.
 - **Asynchronous:** leave the async option on (Upload-Post: `asyncUpload` defaults to true). The answer is a request id, not a live URL.
+- **Images:** keep the Asset order. More than Max Images is a gate failure, not a cut: dropping slides changes what was approved.
 - **Never** `scheduledDate`, `addToQueue`, or a staged upload. Media is passed **by URL**: the distributor fetches it, so each Media URL must be a durable direct download (`media-public-links.md`). A staged upload (Upload-Post: `create_media_upload`) is deleted after 24 hours and is not a Public Media URL.
 
 ### Caption limits per platform
@@ -86,7 +89,7 @@ The gate checks the caption against the channel's **Max Caption Length** on Plat
 | Instagram         | 2,200, at most 30 hashtags; links in the caption are not clickable  |
 | Facebook          | 63,206, but keep to a few short paragraphs                          |
 | TikTok            | 2,200 for a video caption (some accounts allow more; 2,200 is safe) |
-| YouTube Shorts    | title 100 (caption plus placed hashtags); description 5,000         |
+| YouTube Shorts    | title 100 (the caption); description 5,000, hashtags at its end     |
 | YouTube long-form | title 100; description 5,000                                        |
 | Threads           | 500                                                                 |
 | Bluesky           | 300                                                                 |
@@ -126,7 +129,9 @@ A routine runs less often than a 15-minute workflow, so posts go out up to the s
 
 1. Read the profile listing by hand. Every Platform Rules row's Distributor Profile appears in it, and its platform is connected. Fix mismatches in Platform Rules, never in the job.
 2. Dry Run: approve a `[TEST]` post in the UI and set its Scheduled DateTime to now. Within one run, one `DRY RUN` line.
-3. Untick Creative Approved: the next run writes `Gate: creative approval failed` and nothing else.
+3. Tick Hold: the next run writes `Gate: on hold` and nothing else. Untick it, and clear Approver: `Gate: approval incomplete (Approver)`.
 4. Point a `[TEST]` post at a platform the profile has not connected: `Gate: platform not connected` and one Pipeline Errors row, no request.
 5. Live, with a test profile: the post goes Sent, then Posted after Confirm Posts runs. Without a test profile: one real post on one channel, with the owner watching, then delete it on the platform if it was only a test.
-6. Approve a post through the API (no stamp): the gate refuses it.
+6. Set only Approval = Approved through the API: the gate refuses the post and names the missing field. This holds in both approval modes.
+7. **Outage.** Stop the engine with an approved `[TEST]` post due, wait past the late limit, and start it: the post goes Missed, not out.
+8. Send the same `[TEST]` post with the network cut right after the request (or a fake endpoint that never answers): the next run finds the first upload in the history and does not send a second.
