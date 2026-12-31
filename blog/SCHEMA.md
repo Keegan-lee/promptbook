@@ -75,9 +75,9 @@ One row per post to write, refresh, or correct. Primary field **Title**.
 | Brief               | long text             | The ticket body from `TICKET_TEMPLATE.md`.                                                                                                                  |
 | Evidence            | long text             | Supply evidence (the query, both reads, the date), SERP notes, refresh findings. Internal only. Counts here never go into copy.                             |
 | Draft Markdown      | long text             | Dry Run output from the writer: the post as it would be written, plus the guard results.                                                                    |
-| CMS Document Id     | single line           | The document id without any draft prefix.                                                                                                                   |
+| CMS Document Id     | single line           | The document id without any draft prefix. For a site repository: `<repository>#<pull request number>`.                                                      |
 | CMS Dataset         | single line           | Production or the test dataset.                                                                                                                             |
-| Draft URL           | url                   | The CMS editor link for the draft.                                                                                                                          |
+| Draft URL           | url                   | The CMS editor link for the draft, or the pull request.                                                                                                     |
 | Preview Path        | url                   | The post's public URL without any preview secret. The reviewer adds the secret, or uses the CMS's own preview.                                              |
 | Live URL            | url                   | Set when the post is published and live.                                                                                                                    |
 | Draft Written At    | date-time             | Home time zone. When the writer last wrote the draft.                                                                                                       |

@@ -54,11 +54,20 @@ Bring each post's numbers home every day, score each post against its own channe
 6. **Back to review.** For each Content row that has at least two scored posts, all scored `{{BACK_TO_REVIEW_MAX_SCORE | 3}}` or lower:
    - find its other posts with Approval = Approved and Upload Status = Pending;
    - **Dry Run:** list their ids in the Last Run Summary. Change nothing.
-   - **Live:** set Approval = Needs Review, and add a Review Notes line `BACK TO REVIEW <date> (CP · Analytics Pull): the sibling posts scored <scores>. Recheck the angle before it goes out.` The stamp automation clears the stamps, so the post needs a fresh human approval.
+   - **Live:** set Approval = Needs Review, and add a Review Notes line `BACK TO REVIEW <date> (CP · Analytics Pull): the sibling posts scored <scores>. Recheck the angle before it goes out.` The approval automation clears the approval, so the post needs a fresh one. Clear Scheduled DateTime as well, unless Launch At set it: a post that waits in review must not go out in a slot that has passed.
    - Each post moves at most once: skip a post whose Review Notes already starts with `BACK TO REVIEW`.
 7. Write the Last Run Summary: posts updated, posts scored, posts waiting for history, back-to-review moves (ids), sources that failed.
 
 If the analytics source is unreachable, leave every metric as it was and name the source in the summary. Absence of access is not a zero.
+
+## Other ways to score
+
+Ratio to the median, above, is the default because a person can check it by hand. Two changes have been useful in production:
+
+- **Channels with no view counts** (Reports Views off, for example Bluesky). Score on Likes + 2 × Comments + 3 × Shares alone, by ratio to the channel's median. When the median is 0, a post with no response scores at most 3. **Never** let these scores trigger back to review, and never compare them with another channel.
+- **Percentile instead of ratio.** With at least 8 scored posts on a channel, rank the post among them and map the rank to 1–10. It copes better with one runaway post. Before you rank, pull small posts toward the channel's normal rate, so 3 likes on 50 views do not beat 200 likes on 9,000: `adjusted rate = (engagement + 100 × channel rate) ÷ (views + 100)`.
+
+Leave out your own first comment and your team's comments when a report ranks posts by comments. The networks count them.
 
 ## n8n notes
 

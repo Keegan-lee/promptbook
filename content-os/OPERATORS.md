@@ -8,21 +8,24 @@ Search rows by **{{ID_PREFIX}}-C####** (content), **{{ID_PREFIX}}-P####** (posts
 
 ## Where to click
 
-| You want to                                                | Open                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------------------------- |
-| See what is waiting on a person                            | Content → **Action Needed**, or the Next Manual Step field          |
-| Approve a piece and its posts                              | Interface [Content Review]({{URL_CONTENT_REVIEW}})                  |
-| See the slides, image, or video you are approving          | The row's **Preview Link**: it opens the folder the files are stored in |
-| Finish or approve a design                                 | Content Review → Asset Review                                       |
-| See why an approved post has not gone out                  | The post's Notes: the newest `Gate:` line names the check           |
-| See the week                                               | Content Review → Calendar, or Content → Launch Calendar             |
-| See the whole pipeline at a glance                         | Interface [Content Command Center]({{URL_COMMAND_CENTER}})          |
-| Triage ideas                                               | Ideas → Triage                                                      |
-| See a failed post                                          | Content → Failed Posts, or Platform Posts → Errors & Holds          |
-| Change cadence, posting time, caption length, or approvers | Platform Rules. One row per channel. Adding a channel is a new row. |
-| Pause a job                                                | Settings → the job's row → Mode = Paused                            |
-| See errors                                                 | Pipeline Errors → Open                                              |
-| Reconnect a social account                                 | The distributor's dashboard, signed in as the account's owner       |
+| You want to                                       | Open                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| See what is waiting on a person                   | Content → **Action Needed**, or the Next Manual Step field                      |
+| Approve a piece and its posts                     | Interface [Content Review]({{URL_CONTENT_REVIEW}})                              |
+| See the slides, image, or video you are approving | The row's **Preview Link**: it opens the folder the files are stored in         |
+| Finish or approve a design                        | Content Review → Asset Review                                                   |
+| See why an approved post has not gone out         | The post's Notes: the newest `Gate:` line names the check                       |
+| Stop one post now                                 | Tick **Hold** on the post and say why in Hold Reason                            |
+| See an approval that did not count                | Platform Posts → **Incomplete Approvals**: a field is missing, usually Approver |
+| Change the operator, the backup, or an approver   | **People**. One row per person.                                                 |
+| See the week                                      | Content Review → Calendar, or Content → Launch Calendar                         |
+| See the whole pipeline at a glance                | Interface [Content Command Center]({{URL_COMMAND_CENTER}})                      |
+| Triage ideas                                      | Ideas → Triage                                                                  |
+| See a failed post                                 | Content → Failed Posts, or Platform Posts → Errors & Holds                      |
+| Change cadence, posting time, or caption length   | Platform Rules. One row per channel. Adding a channel is a new row.             |
+| Pause a job                                       | Settings → the job's row → Mode = Paused                                        |
+| See errors                                        | Pipeline Errors → Open                                                          |
+| Reconnect a social account                        | The distributor's dashboard, signed in as the account's owner                   |
 
 ## Next Manual Step
 
@@ -43,21 +46,24 @@ The formula numbers the human work by urgency. Blank means the row is not waitin
 Content: Idea → Briefed → Drafting → Assets In Progress → Needs Review → Approved → Scheduled → Published. Archived and Rejected leave the queue.
 
 - **Briefed** is the Copy Writer's cue. Within a few hours ({{COPY_SCHEDULE}}) it drafts one post per channel and moves the row to Needs Review.
-- **Approved** is yours to set, as yourself. The scheduler moves it to Scheduled and Confirm Posts moves it to Published.
+- **Approved** follows from approving a post. The scheduler moves it to Scheduled and Confirm Posts moves it to Published.
 
 Ideas: New → Triage → Promoted, Parked, or Rejected. **Promoted** creates the Content row. Do not also create it by hand. An idea with Sensitivity Flag ticked will not promote until you have read it and set Redaction Status to Human-Checked.
 
 ## Approval
 
-You approve by clicking in Content Review or the grid, signed in as yourself.
+One change approves a post: set **Approval** to Approved. The two boxes and the time fill themselves.
 
-- A post is fully approved only when Approval is Approved **and** both Copy Approved and Creative Approved are ticked. Tick Creative Approved on a text-only post too: it confirms no creative is needed.
-- Approved By and Approved At are stamped by an automation from your click. Never type them. A stamp an agent or a script set does not count: the distributor refuses it.
-- Who may approve each channel is in Platform Rules → Allowed Approvers: {{APPROVERS}}.
-- A personal account is approved only by its owner: {{PERSONAL_CHANNELS}}.
-- **Changes Requested** clears the stamps and both boxes. Write what to change in Review Notes; the Copy Writer revises it at its next run and sends it back to Needs Review. Start the note with `CREATIVE:` when only the design needs work, so the Copy Writer leaves the copy alone.
-- **Held series** ({{HELD_SERIES}}) do not go out even when every box is ticked.
-- **Media needs its own approval.** A post with an image, carousel, thumbnail, or video goes out only when every file on it was approved by a person in Asset Review. Ticking Creative Approved on the post is not enough.
+- Check four things first: the words, the media (Media Preview or Preview Link), the link, and the send time.
+- {{#if ASSISTANT_APPROVAL}}Pick your name in **Approver** too. The login is shared, so nothing else shows who approved. You can also approve by chat: ask your assistant to show what is waiting, then tell it which Post IDs to approve. It writes your words on the record.{{/if}}
+- Who may approve is in People. A personal account is approved only by its owner: {{PERSONAL_CHANNELS}}.
+- **Is Approval Complete** must show 1. If it does not, the post is in Incomplete Approvals and will not go out.
+- **Approved after its time?** It goes out within minutes if it is less than {{MISSED_AFTER_MINUTES}} minutes late, and is marked Missed after that. Change the time first if you want another slot.
+- **Changes Requested** clears the approval. Write what to change in Review Notes; the Copy Writer revises it at its next run and sends it back to Needs Review. Start the note with `CREATIVE:` when only the design needs work, so the Copy Writer leaves the copy alone.
+- **Rejected** takes the post out of the queue for good. Write one line saying why: the curation notes turn it into a rule, so you do not see the same mistake twice.
+- **Held series** ({{HELD_SERIES}}) do not go out even when approved.
+- A post with a draft design on it does not go out, whatever its approval says.
+- Editing an approved post? Set it back to Needs Review first. What you approved is no longer what would be sent.
 
 **Parking:** set Approval to Not Needed and start Review Notes with `PARKED <YYYY-MM-DD> (<your name>): <reason>`. To revive the post, set Approval back to Needs Review. Use `STALE` instead of `PARKED` for a repeat of a post that is already live.
 
@@ -75,7 +81,7 @@ When you tick **Copy Approved** on a post that needs an image, carousel, or thum
 
 1. Open the asset in Asset Review, then the design. Finish it: images, layout, anything the template could not do.
 2. Set the asset to **Ready for Review**.
-3. An approver approves it with **Approve design**, signed in as themselves. That stamp is what lets the post go out. If the post itself was sent back or not yet approved, approve it too: both boxes, then Approval. {{#if FILE_HOST_WRITE}}The routine then saves the final file and writes its public link.{{/if}}{{#if FILE_HOST_MANUAL}}Then export the design into `{{MEDIA_ROOT}}/social/<content id>/` and run the media-links job.{{/if}}
+3. An approver approves the post, and that covers the design. With `ASSET_APPROVAL` on, they first approve the file with **Approve design**. {{#if FILE_HOST_WRITE}}The routine then saves the final file and writes its public link.{{/if}}{{#if FILE_HOST_MANUAL}}Then export the design into `{{MEDIA_ROOT}}/social/<content id>/` and run the media-links job.{{/if}}
 4. Changed your mind after approving? Set the asset back to In Progress first. A design changed after its approval is never exported.
 5. Want a fresh draft? Set the post to Changes Requested with Review Notes starting `CREATIVE: redraft`. Any other note starting `CREATIVE:` is posted on the design as a comment, and the copy is left alone.
 
@@ -132,13 +138,44 @@ Each job has a row in Settings. Mode moves Paused → Dry Run → Drafts → Liv
 
 ## Errors
 
-Every new Pipeline Errors row emails {{ALERT_EMAIL}}. Repeats of the same failure add to Occurrences instead of sending more mail. Triage: Investigating while you look, then Resolved or Ignored. Never put tokens, passwords, or meeting text in Error Message or Notes.
+Every new Pipeline Errors row alerts the active operator in People. Repeats of the same failure add to Occurrences instead of sending more mail. Triage: Investigating while you look, then Resolved or Ignored. Never put tokens, passwords, or meeting text in Error Message or Notes.
 
 A post in **Error** is never resent by a job. Check the platform first (it may have gone out), fix the cause, then set Upload Status back to Pending.
 
 ## Weekly digest
 
 {{DIGEST_DAY_TIME}}, to {{DIGEST_TO}}: posts published last week with their scores, open errors, the review queue, the next seven days, and held content.
+
+## The week
+
+> Build agent: fill in the hours after the first four weeks, from what the operator and the approvers report. Do not guess them.
+
+| When              | Who      | What                                                                                                              | Time                                     |
+| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Every working day | Operator | Action Needed, Failed Posts, Incomplete Approvals, Pipeline Errors → Open                                         | {{DAILY_MINUTES \| not measured yet}}    |
+| Every working day | Approver | Posts due in the next two days                                                                                    | {{APPROVAL_MINUTES \| not measured yet}} |
+| Weekly            | Operator | Read the weekly plan and the digest, triage ideas, fill open slots                                                | {{WEEKLY_MINUTES \| not measured yet}}   |
+| Weekly            | Owner    | Read the new lines in the curation notes. Strike any that are wrong.                                              |                                          |
+| Monthly           | Operator | Compare scores by channel. Check that every account is still connected. Restore a backup of the engine as a test. |                                          |
+
+## When the operator is away
+
+1. Before you go, set **Away Until** on your People row. Alerts also reach the backup operator from then on.
+2. The backup operator does the daily row above. Everything they need is in this manual; nothing depends on a laptop being on, except the jobs listed here: {{DESKTOP_JOBS | none}}.
+3. If nobody can approve for a while, that is safe: unapproved posts wait, then go Missed. Nothing goes out by itself.
+
+## When something breaks
+
+| You see                                             | Likely cause                          | Do this                                                                                                                                 |
+| --------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Nothing has posted since a certain time             | The workflow engine is down or asleep | Open {{HEALTH_URL}}. No answer: restart the host (`HOSTING.md`). Then look at Missed posts and give the ones you still want a new time. |
+| Many errors in the same minute, from different jobs | The host lost its network             | Wait one cycle. If it clears, set the rows to Resolved. If it returns daily, fix the host.                                              |
+| One channel stopped, the rest work                  | The account lost its connection       | Its owner reconnects it at {{DISTRIBUTOR}}.                                                                                             |
+| Approved, but not sent                              | A gate check fails                    | Read the newest `Gate:` line in the post's Notes.                                                                                       |
+| Posted without its picture                          | Content Mode was wrong or empty       | Fix the row. Delete or replace the live post by hand.                                                                                   |
+| The same post twice                                 | A resend after an unclear answer      | Delete the second one. Never set Pending again before you have looked at the channel.                                                   |
+| Media link is dead                                  | The file was moved or renamed         | Put it back, or upload it as a new version and repoint the Asset.                                                                       |
+| A routine stopped behaving as written               | Someone edited the live prompt        | Read the live prompt. Fix that text, not the template.                                                                                  |
 
 ## Changing the system
 

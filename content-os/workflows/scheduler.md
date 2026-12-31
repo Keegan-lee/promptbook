@@ -17,7 +17,7 @@ Give every fully approved post a time: the content's Launch At when it has one, 
 - **Launch At wins** over channel slots.
 - **Priority first:** posts whose Content Priority is "Priority" are placed before "Backlog" (or empty).
 - **Slots come from Platform Rules, in local time:** Posting Days and **Posting Time (Local)** in `{{TIME_ZONE}}`. Never read a UTC date-time field for a slot.
-- **One post per channel per local day.** Two posts on one channel the same day compete with each other.
+- **One post per channel per local day**, unless the channel's rule names more than one Posting Time (comma-separated `HH:mm`): then one post per time. Two posts on one channel close together compete with each other.
 - The scheduler never sends and never changes Approval.
 
 ## Candidates
@@ -26,10 +26,10 @@ Platform Posts where all of these hold (the approval half of the gate):
 
 - Scheduled DateTime is blank;
 - Upload Status = Pending;
-- Approval = Approved, Copy Approved and Creative Approved ticked, Approved By not empty (`LEN({Approved By} & '') > 0`);
-- Content Status is Approved or Scheduled;
+- Is Approval Complete = 1, and Hold is off;
+- Content Status is Approved, Scheduled, or Published;
 - Content Is Held = 0;
-- Creative Ready = 1 (no creative needed, or every linked asset approved by a person and a Media URL present), so the calendar never fills with posts that are waiting for a design;
+- Creative Ready = 1 (no creative needed, or every linked asset finished and a Media URL present), so the calendar never fills with posts that are waiting for a design;
 - the channel's Platform Rules row is active.
 
 Order: Content Priority (Priority first), then Content Launch At set before unset, then Approved At oldest first. Batch: up to `{{SCHEDULER_BATCH | 50}}` posts per run.
@@ -42,7 +42,7 @@ For a channel's rule:
 2. **Holidays.** When `{{SKIP_HOLIDAYS | yes}}` is yes, drop dates on the brief's holiday calendar.
 3. **Candidate times.** For each remaining date in the next 28 days, the slot is that date at Posting Time (Local) in `{{TIME_ZONE}}`. Convert it to UTC with that date's offset (daylight saving changes the offset).
 4. **Lead time.** Drop slots earlier than now plus `{{MIN_LEAD_MINUTES | 60}}` minutes.
-5. **Taken.** A slot is taken when any post on the same Platform has a Scheduled DateTime on the same local date and Upload Status is Pending, Sent, or Posted. Count the slots this run has already assigned.
+5. **Taken.** A slot is taken when any post on the same Platform has a Scheduled DateTime on the same local date and Upload Status is Pending, Sent, Scheduled, or Posted. Count the slots this run has already assigned.
 
 ## Steps
 

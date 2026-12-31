@@ -11,7 +11,7 @@ Pick the cheapest runtime that can do the job safely. The rule that held up in p
 | **Agent routine in the cloud** (Claude Code routines, or any hosted agent with a scheduler and connectors) | Judgement: classify, write, research, reconcile, decide. Runs with connectors, no laptop needed.         | CRM reconciliation, outreach writer, copy writer, keyword research     |
 | **Desktop scheduled task** (Claude Cowork scheduled tasks, or any local agent on a timer)                  | Jobs that need local files, desktop sign-ins, or a person's machine. Runs only while that machine is on. | Filing a downloads folder, drafting posts from a local media library   |
 | **Workflow engine** (n8n, Make, Zapier, Pipedream)                                                         | Deterministic steps: polling, API calls, webhooks, retries, fan-out. Cheap and predictable.              | Mail ingest, mailer webhook, social scheduler, distribution, analytics |
-| **Airtable automation**                                                                                    | Record triggers inside the base: stamps, promotions, alert emails, a weekly digest email.                | Approval stamps, "Idea promoted → create Content", error email         |
+| **Airtable automation**                                                                                    | Record triggers inside the base: stamps, promotions, alert emails, a weekly digest email.                | Approval automations, "Idea promoted → create Content", error email    |
 | **Code cron** (GitHub Actions, cloud functions)                                                            | Anything already living in a codebase.                                                                   | Sitemap rebuild, nightly data export                                   |
 
 Ask the person which of these they have (Block 0 capability check). When a kit names a runtime and the person lacks it, use the next row up that they do have, and say so in the brief.
@@ -58,6 +58,18 @@ Every routine template has these parts, in this order. Keep them when you fill t
 - **Replacing a canonical document** (a company-state doc, a playbook version, a published file other jobs point at): create the new file, read its **content** back and confirm it is complete (file size proves nothing: some drives report a size of 1 for native documents), move the old file to an archive folder, and move the pointer **last**. A failure at any step leaves the old pointer valid. Never overwrite in place, never trash the old file, and never retry a create blindly: search for the file the failed attempt may have made first.
 - **Cite only what exists.** A record or document that another document cites (an audit row, an escalation, an extraction target) is created before the document that cites it.
 
+## Changing a live routine
+
+The prompt in the scheduler is the one that runs. Owners and agents edit it there, and after a few weeks it no longer matches the template it came from. Replacing it with a freshly filled template silently removes every fix made since.
+
+1. Read the live prompt, in full, from the scheduler.
+2. Change that text. Keep everything you were not asked to change.
+3. Save the whole prompt. Some schedulers replace the entire configuration on an update: send back the schedule, connectors, and tool policies too.
+4. Read it back from the scheduler and compare. Only the read-back proves the change.
+5. If the lesson is general, change the template as well, and say in the brief's change log that you did both.
+
+Keep dated owner decisions in a document the routine reads (channel rules, curation notes), not in the prompt. A prompt that opens with a stack of dated overrides contradicts itself within a month.
+
 ## Reading binding documents
 
 Routines that write in someone's voice read their guidance documents (a sales playbook, a brand pack) **on every run**.
@@ -87,6 +99,7 @@ Routines that write in someone's voice read their guidance documents (a sales pl
 
 - **Secrets** live in the runtime's secret store or environment, never in a prompt. A routine never prints request headers or environment variables.
 - **Network allowlists.** Cloud sandboxes often block file CDNs (for example a file-host's direct-download domain). Add those domains to the environment's allowlist instead of rewriting the routine around the block.
+- **Every webhook needs a key.** A webhook trigger in a workflow engine is open to the internet until you give it a credential. Require a header key on each one, accept only the hosts, filenames, and fields the job needs, and refuse private and local addresses. A webhook that writes files is the most dangerous kind: anyone who finds it can replace what your next post shows.
 - **Webhooks the routine calls** (a mailer, a publisher) get a **smoke-test routine**: a manual-only job that sends one harmless request to the owner and reports `reachable: yes/no`. Run it after any environment change. Give each smoke request a fresh request id (for example `smoke-<timestamp>`): an idempotent webhook answers a reused id with the earlier result and proves nothing.
 - **Test mode.** A record whose title starts with `[TEST]` routes to a dev dataset or a test recipient. Every routine that publishes or sends supports it.
 

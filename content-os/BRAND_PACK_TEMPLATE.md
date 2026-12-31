@@ -90,7 +90,7 @@ The rules apply to every caption, every word on a design, every video caption, a
 
 1. **No live numbers.** Never type {{NEVER_TYPE_NUMBERS}}: no totals, counts, or percentages from our own data. They drift the day after posting. Describe the landscape in terms that stay true, and cite external figures with their source.
 2. **No sensitive meeting content:** no names of people outside {{COMPANY}}, no money, funding, or grant terms, nothing personal, no partners that have not been announced, no quotes from meetings.
-3. **Every post and every design goes through human approval.** Approvers: {{APPROVERS}}. A personal account is approved only by its owner. A design or file is approved on its own, in Asset Review.
+3. **Every post goes through a person's approval, words and pictures together.** The approvers are the active people with that role in the People table. A personal account is approved only by its owner.
 4. **AI labels only where a platform requires them** (realistic synthetic video, voice, or images). No caption disclaimers.
 5. **Never say:** {{NEVER_SAY}}.
 6. **Claims:** {{CLAIMS_RULES | superlatives ("best", "#1", "leading") and guarantees only with a cited, current source}}.

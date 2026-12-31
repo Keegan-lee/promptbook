@@ -2,6 +2,8 @@
 
 > Build agent: install this only when the brief turns the creative module on (Block G: a design tool connector, a brand kit, and at least one brand template mapped in the Templates table). Fill every `{{…}}` from the brief and the ID map, expand the `{{#if}}` blocks, renumber any list a removed block left with a gap, delete this note and the Install table, and paste everything from "You are" down as the routine prompt. Search for `{{` before you create it. Create it **disabled**, with its Settings row on Dry Run.
 >
+> **Who approves files.** The steps below are written for `ASSET_APPROVAL` on. With it off (the default), change four things before you paste: (1) Job B selects Assets where Status = Ready for Review, the finisher's signal, and does not read Approved By; (2) drop Job B's "Exactly what was approved" check, because the post is approved **after** the export, on the exported file; (3) page assets get Status Ready for Review; (4) hard rule 2 becomes "never move an asset to Approved", with no exception. A design that changes after its post was approved never reaches the post: the exported file is what was approved.
+>
 > The tool names below are the Canva connector's, as listed in 2026. At build time, list the design tool connector's tools and map each row of "Design tool operations" to a real tool. A row with no tool switches to its fallback. Never write a tool name into the prompt that the connector does not list.
 
 ## Install

@@ -26,9 +26,9 @@ The distributor fetches media by URL, so every Asset needs a **direct download**
    2. Convert it to a direct download:
       - Dropbox: replace `dl=0` with `dl=1` (or add `raw=1`). The download comes from `dl.dropboxusercontent.com`.
       - Google Drive: `https://drive.google.com/uc?export=download&id=<file id>`. Large files return a warning page instead; host large video elsewhere.
-      - S3 or a CDN: the public object URL.
+      - Supabase Storage, S3, R2, or a CDN: the public object URL. No conversion is needed.
    3. **Verify** with a ranged GET, `Range: bytes=0-1023`. Pass: status 206 or 200 and a `video/…`, `image/…`, `audio/…`, or `application/pdf` content type. A `HEAD` request is not enough: Dropbox answers `application/json` to it.
-   4. Pass: write Public Media URL, Link Checked At, and File Path on the Asset (match on External ID or Asset Name). If the Asset already had a URL, add a Notes line with the old one first. A page file creates one page Asset instead: Asset Name `<design asset name> · p<page>`, Kind Carousel Slide, Parent Asset, Page, Status Approved, the link, the same Content and Platform Posts links. Its approval is the parent design's human stamp; the job writes no stamp. Only for a parent Asset that a person has approved.
+   4. Pass: write Public Media URL, Link Checked At, and File Path on the Asset (match on External ID or Asset Name). If the Asset already had a URL, add a Notes line with the old one first. A page file creates one page Asset instead: Asset Name `<design asset name> · p<page>`, Kind Carousel Slide, Parent Asset, Page, Status = the parent's status, the link, the same Content and Platform Posts links. The job approves nothing. Only for a parent Asset that is Ready for Review or, with `ASSET_APPROVAL` on, approved.
    5. Fail: write nothing to the Asset. List the file in the run's output with the status and content type.
 3. Report: links written, files failed, Asset ids.
 
@@ -38,7 +38,7 @@ After the files are saved, check Content → Preview Link. If it is empty, write
 
 ## Design exports
 
-When the creative module runs without a file-host write path, a person exports each **approved** design from the design tool into `{{MEDIA_ROOT}}/social/<content id>/`, using the naming convention below, and runs this job on the batch. Never export a design that changed after its approval: approve it again first.
+When the creative module runs without a file-host write path, a person exports each **finished** design from the design tool into `{{MEDIA_ROOT}}/social/<content id>/`, using the naming convention below, and runs this job on the batch. A design that changes after its post was approved goes back for approval first.
 
 ## Naming convention
 
